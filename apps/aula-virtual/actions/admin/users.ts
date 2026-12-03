@@ -1,6 +1,7 @@
 "use server"
 
 import { createClient } from "@/lib/supabase/server"
+import { isCurrentUserAdmin } from "@/lib/auth/require-admin"
 import { Profile, UserRole } from "@/types/database"
 
 export interface UserWithEmail extends Profile {
@@ -8,6 +9,8 @@ export interface UserWithEmail extends Profile {
 }
 
 export async function getAllUsers(): Promise<UserWithEmail[]> {
+  if (!(await isCurrentUserAdmin())) return []
+
   const supabase = await createClient()
 
   const { data: profiles, error: profilesError } = await supabase

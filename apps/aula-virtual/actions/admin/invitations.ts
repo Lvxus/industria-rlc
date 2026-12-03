@@ -1,6 +1,7 @@
 "use server"
 
 import { createClient } from "@/lib/supabase/server"
+import { isCurrentUserAdmin } from "@/lib/auth/require-admin"
 import { Invitation, UserRole } from "@/types/database"
 import { nanoid } from "nanoid"
 
@@ -45,6 +46,8 @@ export async function createInvitation(role: UserRole): Promise<{ success: boole
 }
 
 export async function getAllInvitations(): Promise<Invitation[]> {
+  if (!(await isCurrentUserAdmin())) return []
+
   const supabase = await createClient()
 
   const { data: invitations, error } = await supabase

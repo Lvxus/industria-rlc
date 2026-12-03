@@ -1,6 +1,7 @@
 "use server"
 
 import { createAdminClient } from "@/lib/supabase/server"
+import { isCurrentUserAdmin } from "@/lib/auth/require-admin"
 import type { Order, OrderItem, OrderItemRow, OrderStatus } from "@/types/database"
 
 export interface OrderWithItemDetails extends Omit<Order, "items"> {
@@ -15,6 +16,10 @@ export async function getOrders(
   page = 1,
   pageSize = 10
 ): Promise<{ orders: OrderWithItemDetails[]; total: number }> {
+  if (!(await isCurrentUserAdmin())) {
+    return { orders: [], total: 0 }
+  }
+
   const supabase = createAdminClient()
   const fromIdx = (page - 1) * pageSize
   const toIdx = fromIdx + pageSize - 1
@@ -24,7 +29,7 @@ export async function getOrders(
     .order("created_at", { ascending: false })
     .range(fromIdx, toIdx)
 
-  const orders = (data ?? []) as OrderFromDb[]
+  const orders = (data ?? []) as unknown as OrderFromDb[]
 
   if (error) {
     console.error("Error fetching orders:", error)
@@ -79,9 +84,13 @@ export async function updateOrderStatus(
   orderId: string,
   status: OrderStatus
 ): Promise<{ success: boolean; error?: string }> {
+  if (!(await isCurrentUserAdmin())) {
+    return { success: false, error: "No tienes permisos para realizar esta acción" }
+  }
+
   const supabase = createAdminClient()
 
-  const { data: order, error: fetchError } = await (supabase as any)
+  const { data: order, error: fetchError } = await supabase
     .from("orders")
     .select("status, items")
     .eq("id", orderId)
@@ -93,7 +102,7 @@ export async function updateOrderStatus(
   }
 
   if (order.status === "pendiente" && status === "cancelado") {
-    const items = (order.items ?? []) as { id: string; qty: number }[]
+    const items = (order.items ?? []) as unknown as OrderItemRow[]
     const qtyByProduct: Record<string, number> = {}
 
     for (const item of items) {
@@ -103,7 +112,7 @@ export async function updateOrderStatus(
 
     const productIds = Object.keys(qtyByProduct)
     if (productIds.length > 0) {
-      const { data: products, error: productsError } = await (supabase as any)
+      const { data: products, error: productsError } = await supabase
         .from("products")
         .select("id, stock")
         .in("id", productIds)
@@ -113,9 +122,9 @@ export async function updateOrderStatus(
         return { success: false, error: "No se pudo actualizar el stock de los productos" }
       }
 
-      for (const p of products as { id: string; stock: number }[]) {
+      for (const p of products ?? []) {
         const newStock = (p.stock ?? 0) + (qtyByProduct[p.id] ?? 0)
-        const { error: updateStockError } = await (supabase as any)
+        const { error: updateStockError } = await supabase
           .from("products")
           .update({ stock: newStock })
           .eq("id", p.id)
@@ -131,7 +140,7 @@ export async function updateOrderStatus(
     }
   }
 
-  const { error } = await (supabase as any).from("orders").update({ status }).eq("id", orderId)
+  const { error } = await supabase.from("orders").update({ status }).eq("id", orderId)
 
   if (error) {
     console.error("Error updating order status:", error)

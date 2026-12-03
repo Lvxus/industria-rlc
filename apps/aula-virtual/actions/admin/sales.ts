@@ -1,6 +1,7 @@
 "use server"
 
 import { createAdminClient } from "@/lib/supabase/server"
+import { isCurrentUserAdmin } from "@/lib/auth/require-admin"
 
 export interface SalesDataPoint {
   month: string
@@ -31,13 +32,15 @@ interface RawOrder {
 export async function getSalesTrends(
   days: 7 | 30 = 30
 ): Promise<SalesDataPoint[]> {
+  if (!(await isCurrentUserAdmin())) return []
+
   const supabase = createAdminClient()
   const since = new Date()
   since.setDate(since.getDate() - days)
   since.setHours(0, 0, 0, 0)
   const sinceStr = since.toISOString().slice(0, 10)
 
-  const { data: orders } = await (supabase as any)
+  const { data: orders } = await supabase
     .from("orders")
     .select("total_amount, created_at, status")
     .eq("status", "completado")
@@ -47,7 +50,8 @@ export async function getSalesTrends(
   const dayLabels: string[] = []
   const monthNames = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
 
-  for (const o of (orders ?? []) as { total_amount: number; created_at: string }[]) {
+  for (const o of orders ?? []) {
+    if (!o.created_at) continue
     const d = new Date(o.created_at)
     const key = d.toISOString().slice(0, 10)
     byDay.set(key, (byDay.get(key) ?? 0) + o.total_amount)
@@ -73,13 +77,15 @@ export async function getSalesByMonth(
   year: number,
   month: number
 ): Promise<SalesDataPoint[]> {
+  if (!(await isCurrentUserAdmin())) return []
+
   const supabase = createAdminClient()
   const firstDay = new Date(year, month - 1, 1)
   const lastDay = new Date(year, month, 0)
   const sinceStr = firstDay.toISOString().slice(0, 10)
   const untilStr = lastDay.toISOString().slice(0, 10)
 
-  const { data: orders } = await (supabase as any)
+  const { data: orders } = await supabase
     .from("orders")
     .select("total_amount, created_at, status")
     .eq("status", "completado")
@@ -89,7 +95,8 @@ export async function getSalesByMonth(
   const byDay = new Map<string, number>()
   const monthNames = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
 
-  for (const o of (orders ?? []) as { total_amount: number; created_at: string }[]) {
+  for (const o of orders ?? []) {
+    if (!o.created_at) continue
     const d = new Date(o.created_at)
     const key = d.toISOString().slice(0, 10)
     byDay.set(key, (byDay.get(key) ?? 0) + o.total_amount)
@@ -114,15 +121,19 @@ export async function getTopSellingProducts(limit = 4): Promise<{
   products: TopProduct[]
   lowStockCount: number
 }> {
+  if (!(await isCurrentUserAdmin())) {
+    return { products: [], lowStockCount: 0 }
+  }
+
   const supabase = createAdminClient()
 
-  const { data: orders } = await (supabase as any)
+  const { data: orders } = await supabase
     .from("orders")
     .select("id, items, created_at, status")
     .eq("status", "completado")
 
   const salesByProduct = new Map<string, { qty: number; dates: string[] }>()
-  for (const o of (orders ?? []) as RawOrder[]) {
+  for (const o of (orders ?? []) as unknown as RawOrder[]) {
     const items = o.items ?? []
     for (const item of items) {
       const existing = salesByProduct.get(item.id) ?? { qty: 0, dates: [] }

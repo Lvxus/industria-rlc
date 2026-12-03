@@ -1,6 +1,7 @@
 "use server"
 
 import { createClient } from "@/lib/supabase/server"
+import { isCurrentUserAdmin } from "@/lib/auth/require-admin"
 import { Profile, CourseWithTeacher, Lesson } from "@/types/database"
 import type { CourseDifficulty, CourseModality, TypedSupabaseClient } from "@/types/database"
 
@@ -52,6 +53,21 @@ export async function getAllCourses(): Promise<CourseWithTeacher[]> {
 }
 
 export async function getDashboardStats(): Promise<DashboardStats> {
+  if (!(await isCurrentUserAdmin())) {
+    return {
+      totalUsers: 0,
+      totalStudents: 0,
+      totalTeachers: 0,
+      totalAdmins: 0,
+      totalCourses: 0,
+      publishedCourses: 0,
+      totalEnrollments: 0,
+      totalModules: 0,
+      totalLessons: 0,
+      totalTrainingHoursDelivered: 0,
+    }
+  }
+
   const supabase = await createClient()
 
   const { data: profiles } = await supabase
@@ -375,6 +391,8 @@ export async function getCourseBySlug(slug: string) {
 }
 
 export async function getAllTeachers(): Promise<Profile[]> {
+  if (!(await isCurrentUserAdmin())) return []
+
   const supabase = await createClient()
 
   const { data: teachers, error } = await supabase
@@ -426,6 +444,8 @@ export async function assignTeacherToCourse(
 }
 
 export async function getMostViewedCourses(limit = 3): Promise<MostViewedCourse[]> {
+  if (!(await isCurrentUserAdmin())) return []
+
   const supabase = await createClient()
 
   const { data: enrollments } = await supabase

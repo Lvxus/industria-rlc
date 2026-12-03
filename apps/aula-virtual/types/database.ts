@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
+import type { Database } from "./database.generated"
 
 export type UserRole = "admin" | "docente" | "estudiante"
 export type UserStatus = "activo" | "archivado"
@@ -227,99 +228,7 @@ export interface GradeWithStudent extends Grade {
   student: Profile
 }
 
-export interface Database {
-  public: {
-    Tables: {
-      profiles: {
-        Row: Profile
-        Insert: Omit<Profile, "id" | "created_at"> & { id?: string }
-        Update: Partial<Omit<Profile, "id" | "created_at">>
-      }
-      courses: {
-        Row: Course
-        Insert: Omit<Course, "id" | "created_at"> & { id?: string }
-        Update: Partial<Omit<Course, "id" | "created_at">>
-      }
-      enrollments: {
-        Row: Enrollment
-        Insert: Omit<Enrollment, "id" | "enrolled_at"> & { id?: string }
-        Update: Partial<Omit<Enrollment, "id" | "enrolled_at">>
-      }
-      modules: {
-        Row: Module
-        Insert: Omit<Module, "id" | "created_at"> & { 
-          id?: string
-          order_index?: number 
-        }
-        Update: Partial<Omit<Module, "id" | "created_at">>
-      }
-      lessons: {
-        Row: Lesson
-        Insert: Omit<Lesson, "id"> & { 
-          id?: string
-          is_visible?: boolean
-          order_index?: number
-        }
-        Update: Partial<Omit<Lesson, "id">>
-      }
-      progress: {
-        Row: Progress
-        Insert: Omit<Progress, "completed_at"> & { 
-          is_completed?: boolean 
-        }
-        Update: Partial<Omit<Progress, "student_id" | "lesson_id">>
-      }
-      grades: {
-        Row: Grade
-        Insert: Omit<Grade, "id" | "created_at"> & { id?: string }
-        Update: Partial<Omit<Grade, "id" | "created_at">>
-      }
-      invitations: {
-        Row: Invitation
-        Insert: Omit<Invitation, "id" | "created_at"> & { 
-          id?: string
-          is_used?: boolean
-          role: UserRole
-        }
-        Update: Partial<Omit<Invitation, "id" | "created_at">>
-      }
-      blog_categories: {
-        Row: BlogCategory
-        Insert: Omit<BlogCategory, "id" | "created_at"> & { id?: string }
-        Update: Partial<Omit<BlogCategory, "id" | "created_at">>
-      }
-      blog_posts: {
-        Row: BlogPost
-        Insert: Omit<BlogPost, "id" | "created_at" | "updated_at"> & { id?: string }
-        Update: Partial<Omit<BlogPost, "id" | "created_at" | "updated_at">>
-      }
-      certificates: {
-        Row: Certificate
-        Insert: Omit<Certificate, "id" | "created_at" | "issued_at"> & { id?: string }
-        Update: Partial<Omit<Certificate, "id" | "created_at" | "issued_at">>
-      }
-      categories: {
-        Row: Category
-        Insert: Omit<Category, "id" | "created_at"> & { id?: string }
-        Update: Partial<Omit<Category, "id" | "created_at">>
-      }
-      products: {
-        Row: Product
-        Insert: Omit<Product, "id" | "created_at"> & { id?: string }
-        Update: Partial<Omit<Product, "id" | "created_at">>
-      }
-      orders: {
-        Row: OrderRow
-        Insert: Omit<OrderRow, "id" | "created_at"> & { id?: string }
-        Update: Partial<Omit<OrderRow, "id" | "created_at">>
-      }
-    }
-    Enums: {
-      user_role: UserRole
-      content_type: ContentType
-    }
-  }
-}
+export type { Database, Json } from "./database.generated"
 
 export type CourseFormData = Omit<Course, "id" | "created_at" | "slug">
 export type ModuleFormData = Omit<Module, "id" | "created_at">

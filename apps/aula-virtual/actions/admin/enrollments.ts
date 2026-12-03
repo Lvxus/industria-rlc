@@ -1,9 +1,13 @@
 "use server"
 
 import { createClient } from "@/lib/supabase/server"
+import { isCurrentUserAdminOrTeacher } from "@/lib/auth/require-admin"
 import { Profile } from "@/types/database"
 
 export async function getAllStudents(): Promise<Profile[]> {
+  // Los docentes también matriculan alumnos desde /docente/cursos/[slug]
+  if (!(await isCurrentUserAdminOrTeacher())) return []
+
   const supabase = await createClient()
 
   const { data: students, error } = await supabase

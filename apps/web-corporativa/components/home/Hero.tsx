@@ -62,7 +62,7 @@ export default function HeroHome() {
   }, [currentIndex]);
 
   return (
-    <section className="relative w-full h-[80vh] min-h-80 flex items-center overflow-hidden pt-24">
+    <section className="relative w-full min-h-80 flex items-center overflow-hidden">
       {/* Contenedor de slides */}
       <div
         className="flex w-full h-full transition-transform duration-700 ease-in-out"

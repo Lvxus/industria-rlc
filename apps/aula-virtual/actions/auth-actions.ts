@@ -1,7 +1,7 @@
 "use server"
 
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 
 const loginSchema = z.object({
@@ -66,9 +66,11 @@ export async function registerAction(prevState: FormState, formData: FormData): 
 
   const supabase = await createClient();
 
-  const { data: invitation, error: invitationError } = await supabase
+  // Se valida con el cliente de servidor: los anónimos no deben poder leer la
+  // tabla invitations. El trigger handle_new_user vuelve a validar el token.
+  const { data: invitation, error: invitationError } = await createAdminClient()
     .from("invitations")
-    .select("*")
+    .select("id")
     .eq("token", inviteToken)
     .eq("is_used", false)
     .single();

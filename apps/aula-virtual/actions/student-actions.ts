@@ -1,6 +1,6 @@
 "use server"
 
-import { createClient } from "@/lib/supabase/server"
+import { createClient, createAdminClient } from "@/lib/supabase/server"
 import { CourseWithTeacher, Grade, GradeWithStudent, Certificate, CertificateWithDetails } from "@/types/database"
 import { nanoid } from "nanoid"
 
@@ -537,8 +537,9 @@ export async function generateCertificate(courseId: string): Promise<{
   // Generar código único para el certificado
   const certificateCode = `CERT-${new Date().getFullYear()}-${nanoid(8).toUpperCase()}`
 
-  // Crear certificado
-  const { data: certificate, error } = await supabase
+  // Crear certificado. Se inserta desde el servidor tras validar la elegibilidad,
+  // para que un estudiante no pueda crear certificados directamente vía API.
+  const { data: certificate, error } = await createAdminClient()
     .from("certificates")
     .insert({
       student_id: user.id,
