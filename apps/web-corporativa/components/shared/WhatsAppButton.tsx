@@ -42,7 +42,7 @@ export default function WhatsAppButton() {
         >
           Contactar por WhatsApp
         </span>
-        <Image src="/whatsapp.png" alt="WhatsApp" width={40} height={40} className='w-full h-full object-contain' />
+        <Image src="/whatsapp.png" alt="WhatsApp" width={40} height={40} className='w-10 h-10 object-contain' />
       </button>
     </div>
   )
