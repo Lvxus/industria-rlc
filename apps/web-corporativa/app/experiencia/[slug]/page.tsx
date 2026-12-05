@@ -2,7 +2,7 @@ import { experienceData } from "@/lib/experience-data";
 import { Experience } from "@/lib/types";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CheckCircle2, MapPin, Calendar, Building2, ChevronRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, MapPin, Calendar, ChevronRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
@@ -42,10 +42,9 @@ export default async function ExperiencePage({ params }: { params: Promise<{ slu
 
   const heroImage = experience.image[0];
   const otherProjects = experienceData.filter((exp) => exp.slug !== experience.slug).slice(0, 3);
-  const altContext = `${experience.title} - ${experience.client} en ${experience.location}`;
+  const altContext = `${experience.title} en ${experience.location}`;
 
   const projectFacts = [
-    { icon: Building2, label: "Cliente", value: experience.client },
     { icon: MapPin, label: "Ubicación", value: experience.location },
     { icon: Calendar, label: "Año", value: experience.date },
   ];
@@ -130,6 +129,20 @@ export default async function ExperiencePage({ params }: { params: Promise<{ slu
       <section className="bg-[#f6f6f6]">
         <div className="max-w-7xl mx-auto px-4 md:px-0 py-14 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
           <div className="lg:col-span-7 space-y-12">
+            {experience.longDescription && (
+              <div data-aos="fade-up">
+                <h2 className="text-2xl font-bold uppercase text-primary">
+                  Sobre el <span className="text-secondary">proyecto</span>
+                </h2>
+                <hr className="w-30 border-t-2 border-secondary mb-6" />
+                <div className="space-y-4 text-gray-700 text-lg leading-relaxed">
+                  {experience.longDescription.split("\n\n").map((paragraph, index) => (
+                    <p key={index}>{paragraph}</p>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {experience.features && experience.features.length > 0 && (
               <div data-aos="fade-up" data-aos-delay="100">
                 <h2 className="text-2xl font-bold uppercase text-primary">
@@ -183,8 +196,8 @@ export default async function ExperiencePage({ params }: { params: Promise<{ slu
         </div>
       </section>
 
-      {/* Galería: solo si hay más imágenes además de la del hero */}
-      {experience.image.length > 1 && (
+      {/* Galería: siempre que haya imágenes, aunque sea solo la del hero */}
+      {experience.image.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 md:px-0 py-14 md:py-20" data-aos="fade-up">
           <div className="mb-8 text-center">
             <h2 className="text-2xl font-bold uppercase text-primary">
@@ -213,7 +226,7 @@ export default async function ExperiencePage({ params }: { params: Promise<{ slu
 
       {/* Otros proyectos */}
       {otherProjects.length > 0 && (
-        <section className={experience.image.length > 1 ? "bg-[#f6f6f6]" : ""}>
+        <section className={experience.image.length > 0 ? "bg-[#f6f6f6]" : ""}>
           <div className="max-w-7xl mx-auto px-4 md:px-0 py-14 md:py-20">
             <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
               <div>

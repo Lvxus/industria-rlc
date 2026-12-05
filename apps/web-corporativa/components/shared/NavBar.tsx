@@ -71,7 +71,6 @@ export default function NavBar() {
       if (
         experience.title.toLowerCase().includes(lowerQuery) ||
         experience.description.toLowerCase().includes(lowerQuery) ||
-        experience.client.toLowerCase().includes(lowerQuery) ||
         experience.location.toLowerCase().includes(lowerQuery)
       ) {
         results.push({

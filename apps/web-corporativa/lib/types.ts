@@ -21,10 +21,12 @@ export interface Experience {
   id: string;
   title: string;
   slug: string;
-  client: string;
   location: string;
   date: string;
+  /** Resumen corto: tarjetas, buscador, metadatos y banner del detalle. */
   description: string;
+  /** Texto ampliado solo para la página de detalle. Párrafos separados por "\n\n". */
+  longDescription?: string;
   features: string[];
   image: string[];
 }
